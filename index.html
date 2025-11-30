@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Danbi Choi — Portfolio</title>
+    <style>
+      :root {
+        --accent-1: #e7a4c9; /* 가장 진한 파스텔 핑크 */
+        --accent-2: #f3bfdc; /* 중간 톤 파스텔 핑크 */
+        --accent-3: #f8d7e9; /* 밝은 파스텔 핑크 */
+        --accent-4: #fdeaf4; /* 아주 연한 파스텔 핑크 */
+        --white: #ffffff;
+        --text: rgba(255, 245, 248, 0.95); /* 핑크톤에 어울리는 밝은 텍스트 */
+        --muted: rgba(255, 245, 248, 0.78);
+        --glass: rgba(255, 255, 255, 0.1); /* 핑크 계열에서 좀 더 부드럽게 */
+        --max-width: 1200px;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: 'Noto Sans KR', system-ui, -apple-system, 'Segoe UI',
+          Roboto, 'Helvetica Neue', Arial;
+        background: linear-gradient(180deg, var(--accent-1), var(--accent-2));
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        scroll-behavior: smooth;
+      }
+
+      /* page layout */
+      .wrap {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
+
+      header {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 14px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        padding: 0 20px;
+        z-index: 60;
+        pointer-events: none;
+      }
+
+      .controls {
+        pointer-events: auto;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .audio-toggle {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .audio-toggle[aria-pressed='true'] {
+        background: rgba(255, 255, 255, 0.12);
+        color: var(--white);
+      }
+
+      main {
+        margin-top: 22vh; /* leave space under fixed header */
+        width: 100%;
+      }
+
+      /* section */
+      section {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 80px 20px;
+        box-sizing: border-box;
+        overflow: hidden;
+      }
+
+      .panel {
+        width: 100%;
+        max-width: 1100px;
+        text-align: center;
+        padding: 40px;
+        box-sizing: border-box;
+        background: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.08),
+          rgba(0, 0, 0, 0.02)
+        );
+        border-radius: 18px;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+        transform: translateY(30px);
+        opacity: 0;
+        transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.2, 1),
+          opacity 0.9s ease;
+      }
+
+      section.visible .panel {
+        transform: none;
+        opacity: 1;
+      }
+
+      .title {
+        font-size: 2.6rem;
+        margin: 0 0 10px 0;
+        letter-spacing: -0.02em;
+        font-weight: 700;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 1.05rem;
+        margin-bottom: 16px;
+        line-height: 1.6;
+      }
+
+      /* parallax bg images for aesthetic (absolute) */
+      .parallax {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        z-index: 1;
+        opacity: 0.18;
+        transform: translateY(0);
+        transition: opacity 0.8s ease;
+        pointer-events: none;
+      }
+
+      /* gallery */
+      .work-gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+        margin-top: 28px;
+        align-items: stretch;
+        z-index: 3;
+        position: relative;
+      }
+
+      .card {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        min-height: 150px;
+        background: #111;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+        transition: transform 0.35s ease, box-shadow 0.35s ease;
+        display: flex;
+        align-items: flex-end;
+      }
+
+      .card:focus-within,
+      .card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+      }
+
+      .thumb {
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+        display: block;
+        background-size: cover;
+        background-position: center;
+        transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.2, 1);
+      }
+
+      .meta {
+        padding: 14px 16px;
+        background: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0),
+          rgba(0, 0, 0, 0.45)
+        );
+        color: var(--white);
+        z-index: 4;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .work-title {
+        font-size: 1.02rem;
+        margin: 0 0 6px 0;
+        font-weight: 600;
+      }
+      .work-desc {
+        font-size: 0.92rem;
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.35;
+      }
+
+      /* Play icon overlay */
+      .play-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 3;
+        pointer-events: none;
+        transition: background 0.25s ease, opacity 0.25s ease;
+      }
+      .play-btn {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        pointer-events: auto;
+        border: 2px solid rgba(255, 255, 255, 0.08);
+        color: #fff;
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+      .play-btn:hover {
+        transform: scale(1.06);
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      /* responsive sizes */
+      @media (max-width: 900px) {
+        .panel {
+          padding: 28px;
+          border-radius: 14px;
+        }
+        .thumb {
+          height: 160px;
+        }
+        header {
+          top: 10px;
+        }
+        .title {
+          font-size: 1.8rem;
+        }
+      }
+      @media (max-width: 600px) {
+        .thumb {
+          height: 140px;
+        }
+        .panel {
+          padding: 20px;
+          margin: 12px;
+        }
+        .title {
+          font-size: 1.6rem;
+        }
+      }
+
+      /* accessibility / reduced motion */
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+
+      /* small footer */
+      footer {
+        text-align: center;
+        color: var(--muted);
+        margin: 60px 0 120px;
+        font-size: 0.92rem;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- background music hidden but controllable -->
+    <audio id="bgm" loop>
+      <source src="./ad/22.MP3" type="audio/mp3" />
+    </audio>
+
+    <header>
+      <div class="controls wrap" role="region" aria-label="controls">
+        <button
+          class="audio-toggle"
+          id="audioToggle"
+          aria-pressed="false"
+          title="재생/중지"
+        >
+          ▶️ 음악
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Section 1 -->
+      <section id="s-1" data-top="#e7a4c9" data-bottom="#f3bfdc">
+        <div
+          class="parallax"
+          style="background-image: url(./imges/br.png)"
+        ></div>
+
+        <div class="panel wrap" role="region" aria-labelledby="title-1">
+          <h2 id="title-1" class="title">모션그래픽</h2>
+          <p class="subtitle">aftereffect를 활용한 영상제작.</p>
+
+          <div class="work-gallery" aria-label="밤하늘 작업물">
+            <!-- card: change href to your video url and data-thumb to your thumbnail image -->
+            <a
+              class="card"
+              href="https://youtu.be/-8fyxnZnQqg"
+              target="_blank"
+              rel="noopener"
+              aria-label="작업 1 열기"
+            >
+              <div class="play-overlay">
+                <button class="play-btn" aria-hidden="true">▶</button>
+              </div>
+              <img class="thumb" alt="작업 1 썸네일" src="./imges/키네틱.png" />
+              <div class="meta">
+                <div class="work-title">키네틱 타이포 그래픽</div>
+                <p class="work-desc">방탄소년단-Love Maze</p>
+              </div>
+            </a>
+
+            <a
+              class="card"
+              href="https://youtu.be/MzNsIyno4Eg"
+              target="_blank"
+              rel="noopener"
+              aria-label="작업 2 열기"
+            >
+              <div class="play-overlay">
+                <button class="play-btn" aria-hidden="true">▶</button>
+              </div>
+              <img class="thumb" alt="작업 2 썸네일" src="./imges/오프닝.png" />
+              <div class="meta">
+                <div class="work-title">드라마 오프닝 시퀀스</div>
+                <p class="work-desc">2021 그해 우리는</p>
+              </div>
+            </a>
+
+            <!-- 추가 카드들... -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="s-2" data-top="#f3bfdc" data-bottom="#f8d7e9">
+        <div
+          class="parallax"
+          style="background-image: url(./imges/bt.png)"
+        ></div>
+
+        <div class="panel wrap" role="region" aria-labelledby="title-2">
+          <h2 id="title-2" class="title">디자인</h2>
+          <p class="subtitle">Illustrator와Figma를 사용하여 제작.</p>
+
+          <div class="work-gallery" aria-label="새벽빛 작업물">
+            <a
+              class="card"
+              href="https://youtube.com/shorts/QAX1iy5BCmo?feature=share"
+              target="_blank"
+              rel="noopener"
+              aria-label="작업 3 열기"
+            >
+              <div class="play-overlay">
+                <button class="play-btn" aria-hidden="true">▶</button>
+              </div>
+              <img
+                class="thumb"
+                alt="작업 3 썸네일"
+                src="./imges/포스터.MP4.jpg"
+              />
+              <div class="meta">
+                <div class="work-title">2D 포스터 디자인</div>
+                <p class="work-desc">마약 예방 포스터</p>
+              </div>
+            </a>
+
+            <a
+              class="card"
+              href="https://youtube.com/shorts/NOVX1wkdKXw?feature=share"
+              target="_blank"
+              rel="noopener"
+              aria-label="작업 4 열기"
+            >
+              <div class="play-overlay">
+                <button class="play-btn" aria-hidden="true">▶</button>
+              </div>
+              <img class="thumb" alt="작업 4 썸네일" src="./imges/GUI.png" />
+              <div class="meta">
+                <div class="work-title">GUI</div>
+                <p class="work-desc">커플앱</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="s-3" data-top="#f8d7e9" data-bottom="#fdeaf4">
+        <div
+          class="parallax"
+          style="background-image: url(./imges/ch.png)"
+        ></div>
+
+        <div class="panel wrap" role="region" aria-labelledby="title-3">
+          <h2 id="title-3" class="title">3D 실사 합성</h2>
+          <p class="subtitle">MAYA를 활용하여 제5인격 홍보영상 제작.</p>
+
+          <div class="work-gallery" aria-label="숲의 기운 작업물">
+            <a
+              class="card"
+              href="https://youtu.be/T8A-ixFR6cU"
+              target="_blank"
+              rel="noopener"
+              aria-label="작업 5 열기"
+            >
+              <div class="play-overlay">
+                <button class="play-btn" aria-hidden="true">▶</button>
+              </div>
+              <img
+                class="thumb"
+                alt="작업 5 썸네일"
+                src="./imges/홍보영상.png"
+              />
+              <div class="meta">
+                <div class="work-title">MAYA</div>
+                <p class="work-desc">제5인격 홍보 영상</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section id="s-4" data-top="#7FDBFF" data-bottom="#FFFFFF">
+        <div
+          class="parallax"
+          style="background-image: url(./imges/de.png)"
+        ></div>
+
+        <div class="panel wrap" role="region" aria-labelledby="title-4">
+          <h2 id="title-4" class="title">3D 애니메이팅</h2>
+          <p class="subtitle">MAYA를 활용하여 제5인격 캐릭터 인형뽑기 제작.</p>
+
+          <div class="work-gallery" aria-label="햇살 작업물">
+            <a
+              class="card"
+              href="https://youtu.be/3X_OGMS9psw"
+              target="_blank"
+              rel="noopener"
+              aria-label="작업 6 열기"
+            >
+              <div class="play-overlay">
+                <button class="play-btn" aria-hidden="true">▶</button>
+              </div>
+              <img class="thumb" alt="작업 6 썸네일" src="./imges/뽑기.png" />
+              <div class="meta">
+                <div class="work-title">MAYA</div>
+                <p class="work-desc">인형뽑기</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final: contact / portfolio links -->
+      <section id="s-5" data-top="#FFFFFF" data-bottom="#F8F8F8">
+        <div class="panel wrap" role="region" aria-labelledby="title-5">
+          <h2 id="title-5" class="title">Danbi Choi</h2>
+          <p class="subtitle">
+            영상 크리에이터<br />관심 있으시면 아래 링크에서 전체 작업을 확인해
+            주세요.
+          </p>
+
+          <div
+            style="
+              display: flex;
+              gap: 12px;
+              justify-content: center;
+              margin-top: 18px;
+              flex-wrap: wrap;
+            "
+          >
+            <a
+              class="audio-toggle"
+              href="#"
+              style="text-decoration: none"
+              onclick="event.preventDefault();window.open('https://www.behance.net','_blank')"
+              >Behance</a
+            >
+            <a
+              class="audio-toggle"
+              href="#"
+              style="text-decoration: none"
+              onclick="event.preventDefault();window.open('https://github.com/202320677CHOIDANBI','_blank')"
+              >GitHub</a
+            >
+            <a
+              class="audio-toggle"
+              href="#"
+              style="text-decoration: none"
+              onclick="event.preventDefault();window.open('https://youtube.com/@strawberries-3399?si=LT74-GN3kpFIZHGk','_blank')"
+              >YouTube</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <footer>© Danbi Choi — Portfolio</footer>
+    </main>
+
+    <script>
+      /******************************************************
+       * Smooth color interpolation between two hex colors
+       ******************************************************/
+      function hexToRgb(hex) {
+        const h = hex.replace('#', '');
+        return {
+          r: parseInt(h.substring(0, 2), 16),
+          g: parseInt(h.substring(2, 4), 16),
+          b: parseInt(h.substring(4, 6), 16),
+        };
+      }
+      function lerp(a, b, t) {
+        return Math.round(a + (b - a) * t);
+      }
+      function mixColor(c1, c2, t) {
+        const A = hexToRgb(c1),
+          B = hexToRgb(c2);
+        return `rgb(${lerp(A.r, B.r, t)}, ${lerp(A.g, B.g, t)}, ${lerp(
+          A.b,
+          B.b,
+          t
+        )})`;
+      }
+
+      /******************************************************
+       * Scroll handler (optimized via rAF)
+       ******************************************************/
+      let ticking = false;
+      function onScroll() {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(() => {
+            updateBackground();
+            updateParallax();
+            ticking = false;
+          });
+        }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      function updateBackground() {
+        const docHeight = document.body.scrollHeight - window.innerHeight;
+        const sc = Math.max(0, Math.min(1, window.scrollY / (docHeight || 1)));
+        // determine which two sections to blend
+        const sections = document.querySelectorAll('section');
+        const n = sections.length;
+        // use section data-top/data-bottom to create pieces array
+        // map the scroll range evenly across sections
+        const t = sc * (n - 1);
+        const idx = Math.floor(t);
+        const localT = t - idx;
+
+        // get colors for idx and idx+1, fallback to root vars
+        const getColor = (i, which) => {
+          const s = sections[i] || sections[sections.length - 1];
+          const attr =
+            which === 'top'
+              ? s.getAttribute('data-top')
+              : s.getAttribute('data-bottom');
+          return (
+            attr ||
+            (which === 'top'
+              ? getComputedStyle(document.documentElement).getPropertyValue(
+                  '--accent-1'
+                )
+              : getComputedStyle(document.documentElement).getPropertyValue(
+                  '--accent-2'
+                ))
+          );
+        };
+        const topA = getColor(idx, 'top');
+        const topB = getColor(Math.min(idx + 1, n - 1), 'top');
+        const bottomA = getColor(idx, 'bottom');
+        const bottomB = getColor(Math.min(idx + 1, n - 1), 'bottom');
+
+        const topColor = mixColor(topA, topB, localT);
+        const bottomColor = mixColor(bottomA, bottomB, localT);
+        document.body.style.background = `linear-gradient(180deg, ${topColor}, ${bottomColor})`;
+      }
+
+      /******************************************************
+       * Parallax: move .parallax elements slightly
+       ******************************************************/
+      function updateParallax() {
+        const sc = window.scrollY;
+        document.querySelectorAll('.parallax').forEach((el, i) => {
+          const speed = 0.12 + i * 0.03; // vary speed by section order
+          el.style.transform = `translateY(${sc * speed * 0.6}px)`;
+        });
+      }
+
+      /******************************************************
+       * IntersectionObserver: reveal panels & lazy-load thumbs
+       ******************************************************/
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+
+              // images lazy load inside this section
+              entry.target.querySelectorAll('img[data-src]').forEach((img) => {
+                if (!img.src) {
+                  img.src = img.dataset.src;
+                  img.removeAttribute('data-src');
+                }
+              });
+            }
+          });
+        },
+        { threshold: 0.24 }
+      );
+
+      document.querySelectorAll('section').forEach((sec) => io.observe(sec));
+
+      // also lazy load images that are not inside sections initially (just in case)
+      const imgObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              const img = e.target;
+              if (img.dataset && img.dataset.src) {
+                img.src = img.dataset.src;
+                img.removeAttribute('data-src');
+              }
+              imgObserver.unobserve(img);
+            }
+          });
+        },
+        { rootMargin: '200px 0px' }
+      );
+
+      document
+        .querySelectorAll('img[data-src]')
+        .forEach((img) => imgObserver.observe(img));
+
+      /******************************************************
+       * Audio play/pause control (mobile friendly)
+       ******************************************************/
+      const audio = document.getElementById('bgm');
+      const audioToggle = document.getElementById('audioToggle');
+
+      function updateAudioButton() {
+        audioToggle.setAttribute('aria-pressed', !audio.paused);
+        audioToggle.textContent = audio.paused ? '▶️ 음악' : '⏸️ 음악';
+      }
+      audioToggle.addEventListener('click', () => {
+        if (audio.paused) {
+          audio.play().catch(() => {
+            /* autoplay blocked */
+          });
+        } else audio.pause();
+        updateAudioButton();
+      });
+
+      // try to auto play on first user gesture (better mobile coverage)
+      ['click', 'touchstart'].forEach((ev) => {
+        window.addEventListener(
+          ev,
+          function once() {
+            audio.play().catch(() => {});
+            updateAudioButton();
+            window.removeEventListener(ev, once);
+          },
+          { once: true }
+        );
+      });
+
+      /******************************************************
+       * Keyboard accessibility for cards: enter key opens link
+       ******************************************************/
+      document.querySelectorAll('.card').forEach((card) => {
+        // make card focusable and keyboard-openable if it's an <a> it's fine, but ensure tabindex
+        if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const a = card.closest('a') || card;
+            if (a && a.href) window.open(a.href, '_blank');
+          }
+        });
+      });
+
+      // initial updates
+      updateBackground();
+      updateParallax();
+    </script>
+  </body>
+</html>
